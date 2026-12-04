@@ -1,0 +1,12 @@
+# Render Blueprint: render.com -> New -> Blueprint -> pick this repo -> Apply.
+# Gives https://pecora-omosessuale.onrender.com (free plan sleeps after 15 min idle, wakes in ~30 s).
+services:
+  - type: web
+    name: pecora-omosessuale
+    runtime: node
+    plan: free
+    branch: ccr-b98b76ae-dh3lya
+    buildCommand: echo "no build needed"
+    startCommand: node server.js
+    healthCheckPath: /status
+    autoDeploy: true
