@@ -97,13 +97,21 @@ function startRound(){
   clients.forEach(c=>{c.started=false;c.droned=false;c.sheep=null;if(c.ready)addSheep(c)});
   fillBots();state='count';stT=COUNT;roundT=ROUND;
 }
+function joinLate(c){
+  addSheep(c);                                                   // c.started=true -> when they die they still get their bomb
+  const want=BT[Math.min(sheep.filter(s=>s.human).length,7)],bots=sheep.filter(s=>!s.human&&!s.dead);
+  while(bots.length>want){const b=bots.splice(Math.random()*bots.length|0,1)[0];   // make room: surplus bots pop
+    sheep=sheep.filter(s=>s!==b);bcast({t:'x',x:r2(b.x),z:r2(b.z),k:0});bcast({t:'e',m:b.name+' exploded to make room for '+c.name+'.'})}
+  roster();
+}
 function onMsg(c,m){
   if(m.t==='hello'&&!c.ready){
     c.name=String(m.name||'').replace(/[^\w .\-]/g,'').trim().slice(0,12)||'Player'+c.id;c.ready=true;c.lastIn=Date.now();
     send(c,{t:'w',R,rocks:W.rocks,fences:W.fences});
     if(state==='count'){addSheep(c);fillBots()}                 // joined during warm-up = real player
-    else if(state==='play'&&!activeHumans().length)startRound();   // nobody real is playing (only bots / AFK tabs): restart now, no waiting
-    else if(state!=='idle')send(c,{t:'r',n:rn,l:rl()});          // real players mid-round = spectate until next round (idle: round starts next tick)
+    else if(state==='play'&&!activeHumans().length)startRound();   // nobody real is playing (only bots / AFK tabs): fresh round, full time
+    else if(state==='play')joinLate(c);                            // real players around: drop straight into the running round
+    else if(state==='over')send(c,{t:'r',n:rn,l:rl()});          // round just ended: watch for a couple of seconds (idle: round starts next tick)
     bcast({t:'e',m:c.name+' joined.'});
   }else if(m.t==='in'&&c.ready){
     c.q.push({q:m.q|0,f:cl(+m.f||0,-1,1),s:cl(+m.s||0,-1,1),b:m.b?1:0});if(c.q.length>12)c.q.shift();c.lastIn=Date.now();

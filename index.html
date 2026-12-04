@@ -89,7 +89,7 @@ ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:#d9c9a0}li{m
       <li>Hit a sheep from the side or behind to tip it. Head-on hits do nothing.</li>
       <li>Tipped too far and you blow up. Last sheep standing wins; rounds last 3 minutes.</li>
       <li>Playing with others? If you die while someone is still alive, you drop in as a bomb. It never kills, but it is loud.</li>
-      <li>Joined mid-round? You spectate a real player until the next round starts.</li>
+      <li>Join any time, even mid-round. Once you are out, you watch until the next round.</li>
       <li>Flip sheep in a row for streaks. Fall over on your own and everyone will know.</li>
       <li>Fewer humans means more bots: 1 player faces 9.</li></ul></div>
   </div></div></div>
@@ -104,7 +104,7 @@ const TOUCH='ontouchstart' in window||navigator.maxTouchPoints>0;if(TOUCH)docume
 
 // ---------- menu: live server status ----------
 function poll(){fetch('/status').then(r=>r.json()).then(s=>{
-  const w=s.state==='play'&&!s.active?'only bots playing, you jump straight in':s.state==='play'?'round in progress, '+fmt(s.t)+' left (you join the next one)':s.state==='count'?'round starts in '+s.t+'s, join now to play':s.state==='over'?'round ending':'empty, be the first';
+  const w=s.state==='play'&&!s.active?'only bots playing, you jump straight in':s.state==='play'?'round in progress, '+fmt(s.t)+' left, jump right in':s.state==='count'?'round starts in '+s.t+'s, join now to play':s.state==='over'?'round ending':'empty, be the first';
   $('srv').innerHTML='<b>ONLINE</b> '+s.online+' connected, '+w}).catch(()=>{$('srv').textContent='Server unreachable.'})}
 poll();const pollT=setInterval(poll,3000);
 
@@ -254,7 +254,7 @@ function connect(){
     if(m.t==='s')apply(m);
     else if(m.t==='w')buildWorld(m);
     else if(m.t==='you'){myId=m.id;me.init=false;hist.length=0}
-    else if(m.t==='r'){ros={};m.l.forEach(([id,n,h,hu])=>ros[id]={n,h,hu});if(m.n!==rnd)kills=0;resetWorld(m.n)}
+    else if(m.t==='r'){ros={};m.l.forEach(([id,n,h,hu])=>ros[id]={n,h,hu});if(m.n!==rnd){kills=0;resetWorld(m.n)}}   // same round = someone joined: keep the world as is
     else if(m.t==='e')say(m.m,m.big);
     else if(m.t==='b')onBaa(m);
     else if(m.t==='k')kills=m.n;
@@ -362,7 +362,7 @@ function loop(now){
   T('br','PING '+(ping|0)+' MS   '+hu+' PLAYER'+(hu===1?'':'S'));
   if(st==='count'){T('tl','WARM-UP');T('mid','ROUND STARTS IN '+tc);T('sub','GET READY')}
   else{T('tl',st==='over'?'ROUND OVER':fmt(tc)+'   '+alive+' ALIVE'+(kills?'   '+kills+' FLIPPED':''));T('mid',now<midT?midTxt:'');
-    T('sub',mode==='drone'?(TOUCH?'STICK UP = THRUST, SIDES = STEER. CRASH INTO SOMETHING':'W/S THRUST   A/D STEER   CRASH INTO SOMETHING'):mode==='spec'?(joined?'YOU ARE OUT. '+(TOUCH?'TAP NEXT':'CLICK')+' TO SWITCH PLAYER':'YOU JOINED MID-ROUND. YOU PLAY NEXT ROUND'):'')}
+    T('sub',mode==='drone'?(TOUCH?'STICK UP = THRUST, SIDES = STEER. CRASH INTO SOMETHING':'W/S THRUST   A/D STEER   CRASH INTO SOMETHING'):mode==='spec'?(joined?'YOU ARE OUT. '+(TOUCH?'TAP NEXT':'CLICK')+' TO SWITCH PLAYER':'NEXT ROUND STARTS IN A MOMENT'):'')}
   T('sp',mode==='spec'?(tg?'SPECTATING: '+tg.n:'WAITING FOR PLAYERS'):mode==='drone'?'YOU ARE A BOMB':'');
   T('bl',mode==='drone'?'ALT '+(dr[myId].y|0)+' M':tg?((Math.hypot(tg.vx,tg.vz)*3.6)|0)+' KM/H'+(mode==='play'&&(K.Space||TJ.b)?'  SLIDE':''):'');
   feed=feed.filter(f=>f[1]>now);T('feed',feed.map(f=>f[0]).join('\n'));$('feed').style.whiteSpace='pre-line';
