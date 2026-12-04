@@ -76,7 +76,8 @@ for(let i=0;i<30;i++){const a=rnd()*6.283,d=14+rnd()*(R-34),o=rnd()*3.14,l=7+rnd
 let sheep=[],drones=[],state='idle',stT=0,roundT=0,sid=1,tn=0,rn=0,bn=0;
 const r2=x=>Math.round(x*100)/100,r3=x=>Math.round(x*1000)/1000;
 const ready=()=>[...clients].filter(c=>c.ready);
-const status=()=>({online:ready().length,players:sheep.filter(s=>s.human).length,bots:sheep.filter(s=>!s.human).length,state,t:Math.ceil(state==='play'?roundT:stT),round:rn});
+const activeHumans=()=>sheep.filter(s=>s.human&&!s.dead&&s.c&&clients.has(s.c)&&Date.now()-s.c.lastIn<5000);   // AFK / background tabs don't count
+const status=()=>({online:ready().length,active:activeHumans().length,players:sheep.filter(s=>s.human).length,bots:sheep.filter(s=>!s.human).length,state,t:Math.ceil(state==='play'?roundT:stT),round:rn});
 const rl=()=>sheep.map(s=>[s.id,s.name,+s.hue.toFixed(2),s.human?1:0]),roster=()=>bcast({t:'r',n:rn,l:rl()});
 
 function spawn(){let x=0,z=0;
@@ -101,7 +102,8 @@ function onMsg(c,m){
     c.name=String(m.name||'').replace(/[^\w .\-]/g,'').trim().slice(0,12)||'Player'+c.id;c.ready=true;c.lastIn=Date.now();
     send(c,{t:'w',R,rocks:W.rocks,fences:W.fences});
     if(state==='count'){addSheep(c);fillBots()}                 // joined during warm-up = real player
-    else send(c,{t:'r',n:rn,l:rl()});                            // joined mid-round = spectator until next round (c.started stays false)
+    else if(state==='play'&&!activeHumans().length)startRound();   // nobody real is playing (only bots / AFK tabs): restart now, no waiting
+    else if(state!=='idle')send(c,{t:'r',n:rn,l:rl()});          // real players mid-round = spectate until next round (idle: round starts next tick)
     bcast({t:'e',m:c.name+' joined.'});
   }else if(m.t==='in'&&c.ready){
     c.q.push({q:m.q|0,f:cl(+m.f||0,-1,1),s:cl(+m.s||0,-1,1),b:m.b?1:0});if(c.q.length>12)c.q.shift();c.lastIn=Date.now();

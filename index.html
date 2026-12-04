@@ -104,7 +104,7 @@ const TOUCH='ontouchstart' in window||navigator.maxTouchPoints>0;if(TOUCH)docume
 
 // ---------- menu: live server status ----------
 function poll(){fetch('/status').then(r=>r.json()).then(s=>{
-  const w=s.state==='play'?'round in progress, '+fmt(s.t)+' left (you join the next one)':s.state==='count'?'round starts in '+s.t+'s, join now to play':s.state==='over'?'round ending':'empty, be the first';
+  const w=s.state==='play'&&!s.active?'only bots playing, you jump straight in':s.state==='play'?'round in progress, '+fmt(s.t)+' left (you join the next one)':s.state==='count'?'round starts in '+s.t+'s, join now to play':s.state==='over'?'round ending':'empty, be the first';
   $('srv').innerHTML='<b>ONLINE</b> '+s.online+' connected, '+w}).catch(()=>{$('srv').textContent='Server unreachable.'})}
 poll();const pollT=setInterval(poll,3000);
 
