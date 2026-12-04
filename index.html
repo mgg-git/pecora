@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Crazy Sheep 3D</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--o:#ffb000;--p:rgba(22,15,8,.88)}
 *{box-sizing:border-box}
@@ -13,13 +14,39 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--o);fo
 #sp{top:14px;left:0;width:100%;text-align:center;font-size:20px}
 #bl{bottom:14px;left:18px;font-size:44px}
 #br{bottom:14px;right:18px;font-size:14px;opacity:.8}
+body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* ---------- phone controls ---------- */
+#touch{position:fixed;inset:0;z-index:4;display:none;pointer-events:none}
+.tc #touch{display:block}
+#joy{position:absolute;left:0;top:25%;width:55%;height:75%;pointer-events:auto;touch-action:none}
+#jb,#jk{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+#jb{width:130px;height:130px;border:3px solid rgba(255,176,0,.55);background:rgba(20,12,4,.35);box-shadow:0 0 0 2px #000}
+#jk{width:62px;height:62px;background:rgba(255,176,0,.75);border:3px solid #000}
+#jhint{position:absolute;left:14%;bottom:24%;font-size:13px;color:rgba(255,210,122,.7);text-shadow:2px 2px 0 #000;pointer-events:none}
+.tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font:900 15px Impact,'Arial Black',sans-serif;letter-spacing:1px;color:#ffe9b0;border:3px solid #000;box-shadow:0 0 0 2px var(--o),4px 4px 0 #000;opacity:.85}
+.tb.on{transform:scale(.9);opacity:1;filter:brightness(1.4)}
+#bS{right:calc(22px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));width:96px;height:96px;background:#7a3b00;font-size:18px}
+#bB{right:calc(132px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));width:74px;height:74px;background:#3d5a1a}
+#bG{right:calc(40px + env(safe-area-inset-right));bottom:calc(136px + env(safe-area-inset-bottom));width:62px;height:62px;background:#2a2a2a;font-size:12px}
+#rot{display:none;position:fixed;inset:0;z-index:6;background:#000c;color:#ffd27a;font:900 28px Impact,sans-serif;text-align:center;align-items:center;justify-content:center;flex-direction:column;gap:14px;pointer-events:none}
+@media (orientation:portrait){.tc.ing #rot{display:flex}}
+.tc #tl{font-size:18px;top:10px;left:calc(14px + env(safe-area-inset-left))}
+.tc #sp{font-size:15px;top:34px}
+.tc #bl{font-size:22px;bottom:auto;top:34px;left:calc(14px + env(safe-area-inset-left))}
+.tc #br{bottom:auto;top:10px;right:auto;left:50%;transform:translateX(-50%);font-size:11px}
+.tc #mid{font-size:clamp(30px,8vw,56px);top:24%}
+.tc #sub{font-size:13px;top:calc(24% + 60px);padding:0 20%}
+.tc #feed{font-size:11px;top:10px;right:calc(14px + env(safe-area-inset-right));max-width:34%}
+.tc .k{display:none}.tp{display:none}.tc .tp{display:block}
 #mid{top:30%;left:0;width:100%;text-align:center;font-size:64px;color:#ffe9b0}
 #sub{top:calc(30% + 82px);left:0;width:100%;text-align:center;font-size:19px}
 #feed{top:14px;right:18px;text-align:right;font-size:14px;line-height:1.6;max-width:40%}
-#menu{position:fixed;inset:0;z-index:5;overflow:auto;display:flex;align-items:center;justify-content:center;
+#menu{position:fixed;inset:0;z-index:5;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;
   background:radial-gradient(ellipse at 50% 30%,#3b3a2a 0%,#17130d 70%),#000}
 #menu::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px)}
-.wrap{width:min(980px,94vw);padding:24px 0}
+.wrap{width:min(980px,94vw);padding:24px 0;margin:auto}                /* margin:auto = centred but still scrollable when taller than the screen */
+@media (max-height:520px){h1{font-size:46px}.tag{margin:8px 0 10px;font-size:13px}.wrap{padding:10px 0}.panel{padding:10px 12px}#go{font-size:24px;padding:6px}}
 h1{margin:0;font:900 clamp(54px,11vw,120px)/.86 Impact,'Arial Black',sans-serif;color:#ffd27a;letter-spacing:2px;text-shadow:4px 4px 0 #7a3b00,8px 8px 0 #000}
 h1 i{font-style:normal;color:#fff;text-shadow:4px 4px 0 #a02800,8px 8px 0 #000}
 .tag{margin:18px 0 22px;font-size:17px;color:#d9c9a0}
@@ -38,6 +65,9 @@ ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:#d9c9a0}li{m
 <canvas id="gl"></canvas><div id="crt"></div><div id="flash"></div>
 <div class="h" id="tl"></div><div class="h" id="sp"></div><div class="h" id="bl"></div><div class="h" id="br"></div>
 <div class="h" id="mid"></div><div class="h" id="sub"></div><div class="h" id="feed"></div>
+<div id="touch"><div id="joy"><div id="jhint">THUMB HERE: UP = GAS, SIDES = STEER</div></div>
+  <div class="tb" id="bS">SLIDE</div><div class="tb" id="bB">BAAA</div><div class="tb" id="bG">NEXT</div></div>
+<div id="rot"><div style="font-size:60px">&#x21bb;</div>TURN YOUR PHONE SIDEWAYS</div>
 
 <div id="menu"><div class="wrap">
   <h1>CRAZY<br>SHEEP <i>3D</i></h1>
@@ -47,13 +77,14 @@ ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:#d9c9a0}li{m
       <input id="nm" maxlength="12" placeholder="Your name" autocomplete="off">
       <button id="go">PLAY</button>
       <div id="srv">Contacting server...</div></div>
-    <div class="panel"><h2>Controls</h2><table>
+    <div class="panel"><h2>Controls</h2><table class="k">
       <tr><td>W / S</td><td>gas / brake, reverse</td></tr>
       <tr><td>A / D</td><td>steer</td></tr>
       <tr><td>Space</td><td>handbrake, slide</td></tr>
       <tr><td>H</td><td>BAAA (very important)</td></tr>
       <tr><td>Click</td><td>spectate next player</td></tr></table>
-      <p style="font-size:13px;color:#d9c9a0;margin:10px 0 0">You start slow. Hold W for about 5 seconds to reach top speed.</p></div>
+      <p class="k" style="font-size:13px;color:#d9c9a0;margin:10px 0 0">You start slow. Hold W for about 5 seconds to reach top speed.</p>
+      <p class="tp" style="font-size:13px;color:#d9c9a0;margin:10px 0 0"><b style="color:#fff">On a phone:</b> left thumb anywhere = joystick (push up to go, sideways to steer, down to brake). Right side: SLIDE, BAAA, NEXT (switch player while spectating). Play sideways.</p></div>
     <div class="panel"><h2>How it works</h2><ul>
       <li>Hit a sheep from the side or behind to tip it. Head-on hits do nothing.</li>
       <li>Tipped too far and you blow up. Last sheep standing wins; rounds last 3 minutes.</li>
@@ -69,6 +100,7 @@ ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:#d9c9a0}li{m
 'use strict';
 const $=i=>document.getElementById(i),{DT,R,cl,nrm}=SH,rn=(a,b)=>a+Math.random()*(b-a),fmt=t=>(t/60|0)+':'+('0'+t%60).slice(-2);
 try{$('nm').value=localStorage.getItem('cs_name')||''}catch(e){}
+const TOUCH='ontouchstart' in window||navigator.maxTouchPoints>0;if(TOUCH)document.body.classList.add('tc');
 
 // ---------- menu: live server status ----------
 function poll(){fetch('/status').then(r=>r.json()).then(s=>{
@@ -217,7 +249,7 @@ function apply(m){
 function connect(){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);                 // wss:// on Codespaces / HTTPS hosts
   ws.onopen=()=>ws.send(JSON.stringify({t:'hello',name:$('nm').value}));
-  ws.onclose=()=>{say('DISCONNECTED - CLICK TO RELOAD',1);midT=1e15;addEventListener('click',()=>location.reload(),{once:true})};
+  ws.onclose=()=>{say('DISCONNECTED - '+(TOUCH?'TAP':'CLICK')+' TO RELOAD',1);midT=1e15;addEventListener('click',()=>location.reload(),{once:true})};
   ws.onmessage=ev=>{const m=JSON.parse(ev.data);
     if(m.t==='s')apply(m);
     else if(m.t==='w')buildWorld(m);
@@ -233,6 +265,9 @@ function connect(){
 $('go').onclick=()=>{
   try{localStorage.setItem('cs_name',$('nm').value)}catch(e){}
   try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  if(TOUCH){const d=document.documentElement,fs=d.requestFullscreen||d.webkitRequestFullscreen;          // phones: go fullscreen + landscape if allowed
+    try{const p=fs&&fs.call(d);if(p&&p.then)p.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}
+    document.body.classList.add('ing')}
   clearInterval(pollT);$('menu').style.display='none';playing=true;connect();last=performance.now();requestAnimationFrame(loop);
 };
 $('nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
@@ -240,14 +275,37 @@ $('nm').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
 // ---------- input + client-side prediction (60 Hz fixed step, same physics as the server) ----------
 const K={};
 addEventListener('keydown',e=>{if(!playing)return;K[e.code]=1;if(e.code==='KeyH'&&!e.repeat&&ws&&ws.readyState===1)ws.send('{"t":"baa"}');if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()});
-addEventListener('keyup',e=>K[e.code]=0);addEventListener('blur',()=>{for(const k in K)K[k]=0});
-addEventListener('mousedown',()=>{if(!playing)return;const l=specList();if(l.length){const i=l.findIndex(s=>s.id===specId);specId=l[(i+1)%l.length].id}});
+addEventListener('keyup',e=>K[e.code]=0);addEventListener('blur',()=>{for(const k in K)K[k]=0;TJ.x=TJ.y=TJ.b=0});
+
+// ---------- phone: floating joystick (left) + buttons (right) ----------
+const TJ={x:0,y:0,b:0,id:null,ox:0,oy:0},JR=55,jb=document.createElement('div'),jk=document.createElement('div');
+jb.id='jb';jk.id='jk';jb.style.display=jk.style.display='none';$('touch').append(jb,jk);
+const jPos=(x,y)=>{jk.style.left=x+'px';jk.style.top=y+'px'};
+const sendBaa=()=>{if(ws&&ws.readyState===1)ws.send('{"t":"baa"}')};
+$('joy').addEventListener('pointerdown',e=>{e.preventDefault();if(TJ.id!==null)return;TJ.id=e.pointerId;TJ.ox=e.clientX;TJ.oy=e.clientY;
+  try{$('joy').setPointerCapture(e.pointerId)}catch(_){}
+  jb.style.left=e.clientX+'px';jb.style.top=e.clientY+'px';jPos(e.clientX,e.clientY);jb.style.display=jk.style.display='block';$('jhint').style.display='none'});
+$('joy').addEventListener('pointermove',e=>{if(e.pointerId!==TJ.id)return;e.preventDefault();
+  let dx=e.clientX-TJ.ox,dy=e.clientY-TJ.oy;const l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l}
+  TJ.x=dx/JR;TJ.y=dy/JR;jPos(TJ.ox+dx,TJ.oy+dy)});
+const jEnd=e=>{if(e.pointerId!==TJ.id)return;TJ.id=null;TJ.x=TJ.y=0;jb.style.display=jk.style.display='none'};
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('joy').addEventListener(t,jEnd));
+function btn(id,down,up){const b=$(id);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}down()});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');up&&up()}))}
+btn('bS',()=>TJ.b=1,()=>TJ.b=0);btn('bB',sendBaa);btn('bG',nextSpec);
+['touch','rot'].forEach(id=>$(id).addEventListener('contextmenu',e=>e.preventDefault()));
+function touchIn(){                                              // joystick -> same {f,s} the keyboard makes
+  const f=TJ.y<-.28?1:TJ.y>.45?-1:0,s=Math.abs(TJ.x)<.15?0:cl((TJ.x-Math.sign(TJ.x)*.15)/.7,-1,1);return{f,s}}
+function nextSpec(){if(!playing)return;const l=specList();if(l.length){const i=l.findIndex(s=>s.id===specId);specId=l[(i+1)%l.length].id}}
+addEventListener('mousedown',nextSpec);
 function specList(){const a=Object.values(sh).filter(s=>s.id!==myId),h=a.filter(s=>s.hu);return(h.length?h:a).sort((p,q)=>p.id-q.id)}
 function specTarget(){const l=specList();return l.find(s=>s.id===specId)||(l[0]&&(specId=l[0].id,l[0]))||null}
 function simStep(){
   if(!ws||ws.readyState!==1)return;
   if(!me.alive&&!(myId>0&&dr[myId]))return;                       // spectators send nothing
-  const i={f:(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),s:(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),b:K.Space?1:0};
+  const t=touchIn(),kf=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),ks=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0);
+  const i={f:kf||t.f,s:ks||t.s,b:K.Space||TJ.b?1:0};
   seq++;ws.send(JSON.stringify({t:'in',q:seq,f:i.f,s:i.s,b:i.b}));
   if(me.alive&&me.init){SH.drive(me,st==='play'?i:ZERO,DT);SH.collideStatic(me,W);
     hist.push({q:seq,x:me.x,z:me.z,yaw:me.yaw,vx:me.vx,vz:me.vz,run:me.run});if(hist.length>180)hist.shift()}
@@ -304,9 +362,9 @@ function loop(now){
   T('br','PING '+(ping|0)+' MS   '+hu+' PLAYER'+(hu===1?'':'S'));
   if(st==='count'){T('tl','WARM-UP');T('mid','ROUND STARTS IN '+tc);T('sub','GET READY')}
   else{T('tl',st==='over'?'ROUND OVER':fmt(tc)+'   '+alive+' ALIVE'+(kills?'   '+kills+' FLIPPED':''));T('mid',now<midT?midTxt:'');
-    T('sub',mode==='drone'?'W/S THRUST   A/D STEER   CRASH INTO SOMETHING':mode==='spec'?(joined?'YOU ARE OUT. CLICK TO SWITCH PLAYER':'YOU JOINED MID-ROUND. YOU PLAY NEXT ROUND'):'')}
+    T('sub',mode==='drone'?(TOUCH?'STICK UP = THRUST, SIDES = STEER. CRASH INTO SOMETHING':'W/S THRUST   A/D STEER   CRASH INTO SOMETHING'):mode==='spec'?(joined?'YOU ARE OUT. '+(TOUCH?'TAP NEXT':'CLICK')+' TO SWITCH PLAYER':'YOU JOINED MID-ROUND. YOU PLAY NEXT ROUND'):'')}
   T('sp',mode==='spec'?(tg?'SPECTATING: '+tg.n:'WAITING FOR PLAYERS'):mode==='drone'?'YOU ARE A BOMB':'');
-  T('bl',mode==='drone'?'ALT '+(dr[myId].y|0)+' M':tg?((Math.hypot(tg.vx,tg.vz)*3.6)|0)+' KM/H'+(mode==='play'&&K.Space?'  SLIDE':''):'');
+  T('bl',mode==='drone'?'ALT '+(dr[myId].y|0)+' M':tg?((Math.hypot(tg.vx,tg.vz)*3.6)|0)+' KM/H'+(mode==='play'&&(K.Space||TJ.b)?'  SLIDE':''):'');
   feed=feed.filter(f=>f[1]>now);T('feed',feed.map(f=>f[0]).join('\n'));$('feed').style.whiteSpace='pre-line';
 }
 </script></body></html>
